@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #070711;
+  --surface: #0f0f1a;
+  --surface2: #161625;
+  --surface3: #1e1e30;
+  --border: #252538;
+  --accent: #7c6ff7;
+  --accent2: #f43f7a;
+  --accent3: #00e5a0;
+  --accent4: #ffb547;
+  --accent5: #38bdf8;
+  --text: #eeeef5;
+  --text2: #7777aa;
+  --text3: #4a4a6a;
+  --glow: rgba(124,111,247,0.25);
+  --glow2: rgba(0,229,160,0.2);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* Layout */
+.app { display: flex; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 240px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  transition: transform 0.3s;
+}
+
+.sidebar-logo {
+  padding: 8px 20px 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.store-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0 4px 20px var(--glow);
+  transition: transform 0.2s;
+}
+
+.store-avatar:hover { transform: scale(1.05); }
+
+.store-avatar .edit-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+  font-size: 16px;
+}
+
+.store-avatar:hover .edit-overlay { opacity: 1; }
+
+.store-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.store-name:hover { color: var(--accent); }
+
+.store-sub {
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+.nav-section {
+  padding: 6px 12px;
+  font-size: 10px;
+  color: var(--text3);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 600;
+  margin: 1px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(124,111,247,0.12); color: var(--accent); }
+
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 16px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.connect-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  border: none;
+  color: white;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px var(--glow);
+}
+
+.connect-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--glow); }
+
+/* Main */
+.main {
+  flex: 1;
+  margin-right: 240px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Topbar */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 16px 8px 36px;
+  color: var(--text);
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  outline: none;
+  width: 240px;
+  transition: all 0.2s;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,111,247,0.1);
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  color: var(--text2);
+  font-size: 14px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: all 0.15s;
+  color: var(--text2);
+}
+
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.refresh-spin { animation: spin 0.6s linear; }
+
+/* Content */
+.content {
+  padding: 24px 28px;
+  flex: 1;
+}
+
+/* Page sections */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Today Banner */
+.today-banner {
+  background: linear-gradient(135deg, rgba(124,111,247,0.12), rgba(0,229,160,0.08));
+  border: 1px solid rgba(124,111,247,0.2);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.today-date {
+  font-size: 13px;
+  color: var(--text2);
+}
+
+.today-date strong {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+.today-stats {
+  display: flex;
+  gap: 24px;
+}
+
+.today-stat {
+  text-align: center;
+}
+
+.today-stat-val {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.today-stat-label {
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+@media (max-width: 1200px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+  transition: transform 0.2s, border-color 0.2s;
+  animation: slideUp 0.4s ease forwards;
+  opacity: 0;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--card-color, var(--accent));
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--card-color, var(--accent));
+  opacity: 0.5;
+}
+
+.stat-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 12px;
+  background: color-mix(in srgb, var(--card-color, var(--accent)) 12%, transparent);
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text2);
+  font-weight: 600;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--card-color, var(--accent));
+  line-height: 1;
+}
+
+/* Charts Row */
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+@media (max-width: 1024px) { .charts-row { grid-template-columns: 1fr; } }
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  animation: slideUp 0.4s ease 0.15s forwards;
+  opacity: 0;
+}
+
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title .icon { font-size: 16px; }
+
+.card-body { padding: 20px; }
+
+.chart-wrap {
+  position: relative;
+  height: 220px;
+}
+
+/* Status Distribution */
+.status-list { padding: 0; }
+
+.status-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(37,37,56,0.5);
+  gap: 10px;
+}
+
+.status-row:last-child { border-bottom: none; }
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-name { flex: 1; font-size: 13px; font-weight: 600; }
+
+.status-bar-wrap {
+  width: 80px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.status-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.8s ease;
+}
+
+.status-num {
+  font-size: 14px;
+  font-weight: 800;
+  min-width: 28px;
+  text-align: left;
+}
+
+/* Orders Section */
+.orders-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  animation: slideUp 0.4s ease 0.25s forwards;
+  opacity: 0;
+}
+
+.orders-toolbar {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 5px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.15s;
+}
+
+.filter-btn:hover, .filter-btn.active {
+  background: rgba(124,111,247,0.12);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.orders-table-wrap {
+  overflow-x: auto;
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead th {
+  padding: 11px 16px;
+  text-align: right;
+  font-size: 10px;
+  color: var(--text3);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+tbody td {
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(37,37,56,0.4);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+tbody tr:hover td { background: rgba(124,111,247,0.04); }
+tbody tr:last-child td { border-bottom: none; }
+
+.order-id {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--accent);
+  font-family: monospace;
+}
+
+.customer-name { font-weight: 600; }
+
+.product-cell {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text2);
+}
+
+.amount { font-weight: 800; color: var(--accent3); }
+
+/* Status Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.s-pending    { background: rgba(255,181,71,0.12);  color: var(--accent4); }
+.s-confirmed  { background: rgba(124,111,247,0.12); color: var(--accent); }
+.s-shipped    { background: rgba(56,189,248,0.12);  color: var(--accent5); }
+.s-out_for_delivery { background: rgba(168,85,247,0.12); color: #c084fc; }
+.s-delivered  { background: rgba(0,229,160,0.12);   color: var(--accent3); }
+.s-cancelled  { background: rgba(244,63,122,0.12);  color: var(--accent2); }
+
+/* Status Select */
+.status-select {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-family: 'Cairo', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.status-select:focus { border-color: var(--accent); }
+
+.save-btn {
+  background: var(--accent);
+  border: none;
+  color: white;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  transition: all 0.15s;
+}
+
+.save-btn:hover { background: #6c5fff; }
+
+/* Products Page */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.product-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.product-rank-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  margin: 0 auto 12px;
+}
+
+.rank-gold { background: rgba(255,181,71,0.15); color: var(--accent4); }
+.rank-silver { background: rgba(124,111,247,0.15); color: var(--accent); }
+.rank-bronze { background: rgba(0,229,160,0.15); color: var(--accent3); }
+.rank-other { background: var(--surface2); color: var(--text2); }
+
+.product-card-name {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.product-card-qty {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.product-card-label {
+  font-size: 11px;
+  color: var(--text2);
+}
+
+/* Settings Page */
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 800px;
+}
+
+.settings-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.settings-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text2);
+  font-weight: 600;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.form-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,111,247,0.1);
+}
+
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.emoji-option {
+  width: 40px;
+  height: 40px;
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.emoji-option:hover, .emoji-option.selected {
+  border-color: var(--accent);
+  background: rgba(124,111,247,0.1);
+  transform: scale(1.1);
+}
+
+.save-settings-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  border: none;
+  color: white;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 8px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px var(--glow);
+}
+
+.save-settings-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px var(--glow);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  background: var(--surface2);
+  border: 1px solid var(--accent3);
+  color: var(--accent3);
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 9999;
+  transform: translateY(80px);
+  transition: transform 0.3s;
+  box-shadow: 0 4px 20px rgba(0,229,160,0.2);
+}
+
+.toast.show { transform: translateY(0); }
+.toast.error { border-color: var(--accent2); color: var(--accent2); }
+
+/* Loading */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px;
+  color: var(--text2);
+  gap: 14px;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* Animations */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.stat-card:nth-child(1) { animation-delay: 0.05s; }
+.stat-card:nth-child(2) { animation-delay: 0.10s; }
+.stat-card:nth-child(3) { animation-delay: 0.15s; }
+.stat-card:nth-child(4) { animation-delay: 0.20s; }
+.stat-card:nth-child(5) { animation-delay: 0.25s; }
+.stat-card:nth-child(6) { animation-delay: 0.30s; }
+
+/* Empty */
+.empty-state {
+  padding: 48px;
+  text-align: center;
+  color: var(--text2);
+  font-size: 14px;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  width: 420px;
+  max-width: 90vw;
+  transform: scale(0.9);
+  transition: transform 0.2s;
+}
+
+.modal-overlay.show .modal { transform: scale(1); }
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn-primary {
+  flex: 1;
+  background: linear-gradient(135deg, var(--accent), #a78bfa);
+  border: none;
+  color: white;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.15s;
+}
+
+.btn-secondary {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+
+/* Chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(124,111,247,0.1);
+  border: 1px solid rgba(124,111,247,0.2);
+  color: var(--accent);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="store-avatar" id="storeAvatar" onclick="showPage('settings')">
+      <span id="storeIcon">🛍️</span>
+      <div class="edit-overlay">✏️</div>
+    </div>
+    <div class="store-name" id="storeName" onclick="showPage('settings')">متجري</div>
+    <div class="store-sub" id="storeSubtitle">لوحة التحكم</div>
+  </div>
+
+  <div class="nav-section">الرئيسية</div>
+  <div class="nav-item active" onclick="showPage('overview')" id="nav-overview">
+    <span class="nav-icon">📊</span> نظرة عامة
+  </div>
+  <div class="nav-item" onclick="showPage('orders')" id="nav-orders">
+    <span class="nav-icon">📦</span> الطلبات
+  </div>
+  <div class="nav-item" onclick="showPage('products')" id="nav-products">
+    <span class="nav-icon">🏆</span> المنتجات
+  </div>
+
+  <div class="nav-section">الإدارة</div>
+  <div class="nav-item" onclick="showPage('settings')" id="nav-settings">
+    <span class="nav-icon">⚙️</span> الإعدادات
+  </div>
+
+  <div class="sidebar-bottom">
+    <button class="connect-btn" onclick="showConnectModal()">🔗 ربط Google Sheets</button>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-title" id="pageTitle">نظرة عامة</div>
+    <div class="topbar-actions">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="searchInput" placeholder="ابحث عن طلب..." oninput="searchOrders(this.value)">
+      </div>
+      <button class="icon-btn" onclick="refreshData(this)" title="تحديث">🔄</button>
+      <div class="chip" id="lastUpdateChip">—</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Overview Page -->
+    <div class="page active" id="page-overview">
+
+      <!-- Today Banner -->
+      <div class="today-banner">
+        <div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:2px">اليوم</div>
+          <div class="today-date"><strong id="todayDate">—</strong></div>
+        </div>
+        <div class="today-stats">
+          <div class="today-stat">
+            <div class="today-stat-val" style="color:var(--accent4)" id="todayOrders">—</div>
+            <div class="today-stat-label">طلبات اليوم</div>
+          </div>
+          <div class="today-stat">
+            <div class="today-stat-val" style="color:var(--accent3)" id="todayRevenue">—</div>
+            <div class="today-stat-label">إيرادات اليوم</div>
+          </div>
+          <div class="today-stat">
+            <div class="today-stat-val" style="color:var(--accent2)" id="todayPending">—</div>
+            <div class="today-stat-label">تحتاج تأكيد</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card" style="--card-color:var(--accent)">
+          <div class="stat-icon-wrap">📦</div>
+          <div class="stat-label">إجمالي الطلبات</div>
+          <div class="stat-value" id="s-total">—</div>
+        </div>
+        <div class="stat-card" style="--card-color:var(--accent4)">
+          <div class="stat-icon-wrap">⏳</div>
+          <div class="stat-label">انتظار</div>
+          <div class="stat-value" id="s-pending">—</div>
+        </div>
+        <div class="stat-card" style="--card-color:#c084fc">
+          <div class="stat-icon-wrap">✅</div>
+          <div class="stat-label">مؤكدة</div>
+          <div class="stat-value" id="s-confirmed">—</div>
+        </div>
+        <div class="stat-card" style="--card-color:var(--accent5)">
+          <div class="stat-icon-wrap">🚚</div>
+          <div class="stat-label">في الشحن</div>
+          <div class="stat-value" id="s-shipped">—</div>
+        </div>
+        <div class="stat-card" style="--card-color:var(--accent3)">
+          <div class="stat-icon-wrap">🎉</div>
+          <div class="stat-label">تم التسليم</div>
+          <div class="stat-value" id="s-delivered">—</div>
+        </div>
+        <div class="stat-card" style="--card-color:var(--accent2)">
+          <div class="stat-icon-wrap">💰</div>
+          <div class="stat-label">الإيرادات</div>
+          <div class="stat-value" id="s-revenue" style="font-size:18px">—</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">📈</span> المبيعات (7 أيام)</div>
+          </div>
+          <div class="card-body">
+            <div class="chart-wrap">
+              <canvas id="salesChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🍩</span> توزيع الحالات</div>
+          </div>
+          <div class="status-list" id="statusList">
+            <div class="loading-state"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Orders Page -->
+    <div class="page" id="page-orders">
+      <div class="orders-section">
+        <div class="orders-toolbar">
+          <span style="font-size:13px;font-weight:700;color:var(--text2)">فلتر:</span>
+          <button class="filter-btn active" onclick="filterOrders('all', this)">الكل</button>
+          <button class="filter-btn" onclick="filterOrders('pending', this)">⏳ انتظار</button>
+          <button class="filter-btn" onclick="filterOrders('confirmed', this)">✅ مؤكد</button>
+          <button class="filter-btn" onclick="filterOrders('shipped', this)">🚚 شحن</button>
+          <button class="filter-btn" onclick="filterOrders('delivered', this)">🎉 تسليم</button>
+          <button class="filter-btn" onclick="filterOrders('cancelled', this)">❌ ملغي</button>
+          <span class="chip" id="ordersCountChip" style="margin-right:auto">0</span>
+        </div>
+        <div class="orders-table-wrap" id="ordersTableWrap">
+          <div class="loading-state"><div class="spinner"></div><span>جاري التحميل...</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Page -->
+    <div class="page" id="page-products">
+      <div class="products-grid" id="productsGrid">
+        <div class="loading-state"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- Settings Page -->
+    <div class="page" id="page-settings">
+      <div class="settings-grid">
+        <div class="settings-card">
+          <div class="settings-title">🏪 إعدادات المتجر</div>
+          <div class="form-group">
+            <label class="form-label">اسم المتجر</label>
+            <input type="text" class="form-input" id="set-storeName" placeholder="متجري">
+          </div>
+          <div class="form-group">
+            <label class="form-label">وصف قصير</label>
+            <input type="text" class="form-input" id="set-storeSub" placeholder="لوحة التحكم">
+          </div>
+          <div class="form-group">
+            <label class="form-label">أيقونة المتجر</label>
+            <div class="emoji-grid" id="emojiGrid">
+              🛍️ 🏪 🛒 💎 👑 🚀 ⚡ 🎯 💼 🌟 🔥 💫
+              .trim().split(' ').map(e => `<div class="emoji-option" onclick="selectEmoji('${e}', this)">${e}</div>`).join('')
+            </div>
+          </div>
+          <button class="save-settings-btn" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-title">🔗 إعدادات الاتصال</div>
+          <div class="form-group">
+            <label class="form-label">Google Sheets API Key</label>
+            <input type="password" class="form-input" id="set-apiKey" placeholder="AIzaSy...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Spreadsheet ID</label>
+            <input type="text" class="form-input" id="set-sheetId" placeholder="1A5tWF...">
+          </div>
+          <button class="save-settings-btn" onclick="saveConnection()">🔄 حفظ وتحديث</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<!-- Connect Modal -->
+<div class="modal-overlay" id="connectModal">
+  <div class="modal">
+    <div class="modal-title">🔗 ربط Google Sheets</div>
+    <div class="form-group">
+      <label class="form-label">API Key</label>
+      <input type="password" class="form-input" id="modal-apiKey" placeholder="AIzaSy...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Spreadsheet ID</label>
+      <input type="text" class="form-input" id="modal-sheetId" placeholder="1A5tWF...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="hideModal()">إلغاء</button>
+      <button class="btn-primary" onclick="connectAndLoad()">⚡ اتصال وتحميل</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================
+// State
+// ============================================
+let allOrders = [];
+let salesChart = null;
+let currentFilter = 'all';
+
+const STATUS = {
+  pending:          { label: 'انتظار',     color: '#ffb547' },
+  confirmed:        { label: 'مؤكد',       color: '#7c6ff7' },
+  shipped:          { label: 'شحن',        color: '#38bdf8' },
+  out_for_delivery: { label: 'للتسليم',    color: '#c084fc' },
+  delivered:        { label: 'تسليم',      color: '#00e5a0' },
+  cancelled:        { label: 'ملغي',       color: '#f43f7a' }
+};
+
+const EMOJIS = ['🛍️','🏪','🛒','💎','👑','🚀','⚡','🎯','💼','🌟','🔥','💫'];
+
+// ============================================
+// Init
+// ============================================
+window.onload = () => {
+  loadStoredSettings();
+  buildEmojiGrid();
+  const k = localStorage.getItem('g_api');
+  const s = localStorage.getItem('g_sheet');
+  if (k && s) fetchData(k, s);
+};
+
+function loadStoredSettings() {
+  const name = localStorage.getItem('store_name') || 'متجري';
+  const sub  = localStorage.getItem('store_sub')  || 'لوحة التحكم';
+  const icon = localStorage.getItem('store_icon') || '🛍️';
+  const api  = localStorage.getItem('g_api') || '';
+  const sid  = localStorage.getItem('g_sheet') || '';
+
+  document.getElementById('storeName').textContent = name;
+  document.getElementById('storeSubtitle').textContent = sub;
+  document.getElementById('storeIcon').textContent = icon;
+  document.getElementById('set-storeName').value = name;
+  document.getElementById('set-storeSub').value = sub;
+  document.getElementById('set-apiKey').value = api;
+  document.getElementById('set-sheetId').value = sid;
+  document.getElementById('modal-apiKey').value = api;
+  document.getElementById('modal-sheetId').value = sid;
+}
+
+function buildEmojiGrid() {
+  const saved = localStorage.getItem('store_icon') || '🛍️';
+  document.getElementById('emojiGrid').innerHTML = EMOJIS.map(e =>
+    `<div class="emoji-option${e===saved?' selected':''}" onclick="selectEmoji('${e}', this)">${e}</div>`
+  ).join('');
+}
+
+// ============================================
+// Navigation
+// ============================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('nav-' + id)?.classList.add('active');
+  const titles = { overview:'نظرة عامة', orders:'الطلبات', products:'المنتجات', settings:'الإعدادات' };
+  document.getElementById('pageTitle').textContent = titles[id] || '';
+}
+
+// ============================================
+// Data
+// ============================================
+async function fetchData(apiKey, sheetId) {
+  try {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/order?key=${apiKey}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.error) { showToast('❌ ' + data.error.message, true); return; }
+
+    const rows = data.values || [];
+    if (rows.length < 2) { showToast('لا توجد بيانات', true); return; }
+
+    const headers = rows[0];
+    allOrders = rows.slice(1).map(row => {
+      const obj = {};
+      headers.forEach((h, i) => { obj[h.trim()] = (row[i] || '').trim(); });
+      return obj;
+    });
+
+    renderAll();
+    document.getElementById('lastUpdateChip').textContent =
+      new Date().toLocaleTimeString('ar-DZ', {hour:'2-digit', minute:'2-digit'});
+    showToast('✅ تم تحميل ' + allOrders.length + ' طلب');
+  } catch(e) {
+    showToast('❌ خطأ: ' + e.message, true);
+  }
+}
+
+function renderAll() {
+  renderStats();
+  renderTodayStats();
+  renderOrders(allOrders);
+  renderStatusList();
+  renderSalesChart();
+  renderProducts();
+}
+
+// ============================================
+// Stats
+// ============================================
+function renderStats() {
+  const o = allOrders;
+  document.getElementById('s-total').textContent = o.length;
+  document.getElementById('s-pending').textContent = o.filter(x => x.status==='pending').length;
+  document.getElementById('s-confirmed').textContent = o.filter(x => x.status==='confirmed').length;
+  document.getElementById('s-shipped').textContent = o.filter(x => x.status==='shipped'||x.status==='out_for_delivery').length;
+  document.getElementById('s-delivered').textContent = o.filter(x => x.status==='delivered').length;
+  const rev = o.filter(x => x.status!=='cancelled').reduce((s,x) => s+parseFloat(x.total||0),0);
+  document.getElementById('s-revenue').textContent = rev.toLocaleString('ar') + ' دج';
+}
+
+function renderTodayStats() {
+  const today = new Date().toLocaleDateString('fr-CA');
+  document.getElementById('todayDate').textContent =
+    new Date().toLocaleDateString('ar-DZ', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+  const todayOrders = allOrders.filter(o => {
+    const t = (o.last_message_time || o.date || '').toString();
+    return t.startsWith(today) || t.includes(today);
+  });
+
+  document.getElementById('todayOrders').textContent = todayOrders.length;
+  const rev = todayOrders.filter(x=>x.status!=='cancelled').reduce((s,x)=>s+parseFloat(x.total||0),0);
+  document.getElementById('todayRevenue').textContent = rev.toLocaleString('ar') + ' دج';
+  document.getElementById('todayPending').textContent = todayOrders.filter(x=>x.status==='pending').length;
+}
+
+// ============================================
+// Sales Chart
+// ============================================
+function renderSalesChart() {
+  const days = 7;
+  const labels = [];
+  const data = [];
+
+  for (let i = days-1; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = d.toLocaleDateString('fr-CA');
+    labels.push(d.toLocaleDateString('ar-DZ', {weekday:'short', day:'numeric'}));
+
+    const dayOrders = allOrders.filter(o => {
+      const t = (o.last_message_time || o.date || '').toString();
+      return t.startsWith(key) || t.includes(key);
+    });
+    data.push(dayOrders.filter(x=>x.status!=='cancelled').reduce((s,x)=>s+parseFloat(x.total||0),0));
+  }
+
+  if (salesChart) salesChart.destroy();
+
+  const ctx = document.getElementById('salesChart').getContext('2d');
+  salesChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'الإيرادات',
+        data,
+        borderColor: '#7c6ff7',
+        backgroundColor: 'rgba(124,111,247,0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#7c6ff7',
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#161625',
+          borderColor: '#252538',
+          borderWidth: 1,
+          titleColor: '#eeeef5',
+          bodyColor: '#7777aa',
+          callbacks: {
+            label: ctx => ' ' + ctx.parsed.y.toLocaleString('ar') + ' دج'
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#1e1e30' },
+          ticks: { color: '#7777aa', font: { family: 'Cairo', size: 11 } }
+        },
+        y: {
+          grid: { color: '#1e1e30' },
+          ticks: {
+            color: '#7777aa',
+            font: { family: 'Cairo', size: 11 },
+            callback: v => v.toLocaleString('ar') + ' دج'
+          }
+        }
+      }
+    }
+  });
+}
+
+// ============================================
+// Status List
+// ============================================
+function renderStatusList() {
+  const total = allOrders.length || 1;
+  const html = Object.entries(STATUS).map(([key, cfg]) => {
+    const count = allOrders.filter(o => o.status === key).length;
+    const pct = Math.round(count/total*100);
+    return `
+      <div class="status-row">
+        <div class="status-dot" style="background:${cfg.color}"></div>
+        <div class="status-name">${cfg.label}</div>
+        <div class="status-bar-wrap">
+          <div class="status-bar-fill" style="width:${pct}%;background:${cfg.color}"></div>
+        </div>
+        <div class="status-num" style="color:${cfg.color}">${count}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('statusList').innerHTML = html;
+}
+
+// ============================================
+// Orders Table
+// ============================================
+function renderOrders(orders) {
+  document.getElementById('ordersCountChip').textContent = orders.length + ' طلب';
+
+  if (!orders.length) {
+    document.getElementById('ordersTableWrap').innerHTML =
+      '<div class="empty-state">لا توجد طلبات</div>';
+    return;
+  }
+
+  const rows = [...orders].reverse().slice(0, 100).map(o => {
+    const sc = STATUS[o.status] || { label: o.status, color: '#888' };
+    return `
+      <tr>
+        <td><span class="order-id">${o.order_id||'—'}</span></td>
+        <td><span class="customer-name">${o.customer_name||'—'}</span></td>
+        <td class="product-cell">${o.product||'—'}</td>
+        <td><span class="amount">${parseFloat(o.total||0).toLocaleString('ar')} دج</span></td>
+        <td>${o.wilaya||'—'}</td>
+        <td><span class="badge s-${o.status}">
+          <span class="badge-dot" style="background:${sc.color}"></span>
+          ${sc.label}
+        </span></td>
+        <td>
+          <select class="status-select" id="sel-${o.order_id}">
+            ${Object.entries(STATUS).map(([k,v]) =>
+              `<option value="${k}"${k===o.status?' selected':''}>${v.label}</option>`
+            ).join('')}
+          </select>
+          <button class="save-btn" onclick="updateStatus('${o.order_id}', '${o.row_number||''}')">حفظ</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('ordersTableWrap').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>رقم الطلب</th>
+          <th>العميل</th>
+          <th>المنتج</th>
+          <th>المجموع</th>
+          <th>الولاية</th>
+          <th>الحالة</th>
+          <th>تغيير</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function filterOrders(status, btn) {
+  currentFilter = status;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = status === 'all' ? allOrders : allOrders.filter(o => o.status === status);
+  renderOrders(filtered);
+}
+
+function searchOrders(q) {
+  if (!q.trim()) { renderOrders(allOrders); return; }
+  const filtered = allOrders.filter(o =>
+    (o.order_id||'').includes(q) ||
+    (o.customer_name||'').includes(q) ||
+    (o.product||'').includes(q) ||
+    (o.wilaya||'').includes(q) ||
+    (o.phone||'').includes(q)
+  );
+  renderOrders(filtered);
+}
+
+// ============================================
+// Update Status
+// ============================================
+async function updateStatus(orderId, rowNum) {
+  const newStatus = document.getElementById('sel-' + orderId)?.value;
+  if (!newStatus) return;
+
+  const api = localStorage.getItem('g_api');
+  const sid = localStorage.getItem('g_sheet');
+  if (!api || !sid) { showToast('❌ ربط Google Sheets أولاً', true); return; }
+
+  // Find row number
+  const orderIndex = allOrders.findIndex(o => o.order_id === orderId);
+  if (orderIndex === -1) return;
+  const sheetRow = orderIndex + 2; // +2 for header
+
+  // Find status column
+  const headers = Object.keys(allOrders[0]);
+  const statusCol = headers.indexOf('status');
+  if (statusCol === -1) return;
+
+  const colLetter = String.fromCharCode(65 + statusCol);
+  const range = `order!${colLetter}${sheetRow}`;
+
+  try {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${sid}/values/${range}?valueInputOption=RAW&key=${api}`;
+    const res = await fetch(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ values: [[newStatus]] })
+    });
+
+    if (res.ok) {
+      allOrders[orderIndex].status = newStatus;
+      showToast('✅ تم تحديث حالة الطلب ' + orderId);
+      renderStats();
+      renderStatusList();
+    } else {
+      showToast('❌ فشل التحديث — تأكد من صلاحيات API', true);
+    }
+  } catch(e) {
+    showToast('❌ ' + e.message, true);
+  }
+}
+
+// ============================================
+// Products
+// ============================================
+function renderProducts() {
+  const stats = {};
+  allOrders.forEach(o => {
+    if (!o.product) return;
+    const name = o.product.split(',')[0].replace(/\d+\s*[×x]\s*/gi,'').trim();
+    stats[name] = (stats[name]||0) + parseInt(o.quantity||1);
+  });
+
+  const sorted = Object.entries(stats).sort((a,b)=>b[1]-a[1]);
+
+  if (!sorted.length) {
+    document.getElementById('productsGrid').innerHTML = '<div class="empty-state">لا توجد بيانات</div>';
+    return;
+  }
+
+  const rankClass = ['rank-gold','rank-silver','rank-bronze'];
+  document.getElementById('productsGrid').innerHTML = sorted.map(([name,qty],i) => `
+    <div class="product-card">
+      <div class="product-rank-badge ${rankClass[i]||'rank-other'}">${i+1}</div>
+      <div class="product-card-name">${name}</div>
+      <div class="product-card-qty">${qty}</div>
+      <div class="product-card-label">قطعة مباعة</div>
+    </div>
+  `).join('');
+}
+
+// ============================================
+// Settings
+// ============================================
+function selectEmoji(e, el) {
+  document.querySelectorAll('.emoji-option').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveSettings() {
+  const name = document.getElementById('set-storeName').value || 'متجري';
+  const sub  = document.getElementById('set-storeSub').value  || 'لوحة التحكم';
+  const icon = document.querySelector('.emoji-option.selected')?.textContent || '🛍️';
+
+  localStorage.setItem('store_name', name);
+  localStorage.setItem('store_sub', sub);
+  localStorage.setItem('store_icon', icon);
+
+  document.getElementById('storeName').textContent = name;
+  document.getElementById('storeSubtitle').textContent = sub;
+  document.getElementById('storeIcon').textContent = icon;
+  document.title = 'لوحة التحكم — ' + name;
+
+  showToast('✅ تم حفظ إعدادات المتجر');
+}
+
+function saveConnection() {
+  const api = document.getElementById('set-apiKey').value.trim();
+  const sid = document.getElementById('set-sheetId').value.trim();
+  if (!api || !sid) { showToast('❌ أدخل API Key و Spreadsheet ID', true); return; }
+  localStorage.setItem('g_api', api);
+  localStorage.setItem('g_sheet', sid);
+  showToast('✅ جاري التحميل...');
+  fetchData(api, sid);
+}
+
+// ============================================
+// Modal
+// ============================================
+function showConnectModal() {
+  document.getElementById('connectModal').classList.add('show');
+}
+
+function hideModal() {
+  document.getElementById('connectModal').classList.remove('show');
+}
+
+function connectAndLoad() {
+  const api = document.getElementById('modal-apiKey').value.trim();
+  const sid = document.getElementById('modal-sheetId').value.trim();
+  if (!api || !sid) { showToast('❌ أدخل البيانات كاملة', true); return; }
+  localStorage.setItem('g_api', api);
+  localStorage.setItem('g_sheet', sid);
+  document.getElementById('set-apiKey').value = api;
+  document.getElementById('set-sheetId').value = sid;
+  hideModal();
+  fetchData(api, sid);
+}
+
+document.getElementById('connectModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) hideModal();
+});
+
+// ============================================
+// Refresh
+// ============================================
+async function refreshData(btn) {
+  btn.classList.add('refresh-spin');
+  const api = localStorage.getItem('g_api');
+  const sid = localStorage.getItem('g_sheet');
+  if (api && sid) await fetchData(api, sid);
+  setTimeout(() => btn.classList.remove('refresh-spin'), 600);
+}
+
+// ============================================
+// Toast
+// ============================================
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
